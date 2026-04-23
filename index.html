@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>🚚 Завтра приедет | Мужик сказал</title>
+  <!-- Красивый шрифт и иконки -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #f5f0ff 0%, #e8e0ff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      margin: 0;
+      position: relative;
+    }
+
+    /* Главная карточка — весь сайт в одной элегантной панели */
+    .site-card {
+      max-width: 720px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 48px;
+      padding: 2.5rem 2rem 2.8rem;
+      box-shadow: 
+        0 30px 50px rgba(0, 0, 0, 0.08),
+        0 10px 20px rgba(0, 0, 0, 0.03),
+        inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      transition: transform 0.2s ease;
+      text-align: center;
+    }
+
+    /* Дата и время — крупно, стильно */
+    .datetime-block {
+      background: #ffffffc2;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 1.2rem 1.5rem;
+      border-radius: 100px;
+      margin-bottom: 2.2rem;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.04), inset 0 1px 0 #ffffff;
+      border: 1px solid rgba(255,255,255,0.7);
+      display: inline-block;
+      width: auto;
+      min-width: 280px;
+    }
+
+    #currentDateTime {
+      font-weight: 600;
+      color: #1e1b2b;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .date-part {
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #2d1b4e, #4a2c7a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .time-part {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: #1e1b2b;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 2px;
+      background: linear-gradient(145deg, #1e1b2b, #3c2e5c);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .time-separator {
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: #7a6e9e;
+      margin: 0 2px;
+    }
+
+    /* Блок с мужиком */
+    .man-section {
+      margin: 1.8rem 0 2rem;
+      position: relative;
+    }
+
+    .man-image-wrapper {
+      display: inline-block;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1);
+      border-radius: 50%;
+      box-shadow: 
+        0 20px 35px -8px rgba(76, 46, 118, 0.25),
+        0 0 0 2px rgba(255, 255, 255, 0.8),
+        0 0 0 6px rgba(210, 190, 255, 0.3);
+      background: #fff;
+      line-height: 0;
+    }
+
+    .man-image-wrapper:hover {
+      transform: scale(1.02);
+      box-shadow: 
+        0 28px 40px -10px rgba(76, 46, 118, 0.35),
+        0 0 0 3px rgba(255, 255, 255, 0.9),
+        0 0 0 8px rgba(180, 150, 255, 0.4);
+    }
+
+    .man-image-wrapper:active {
+      transform: scale(0.98);
+    }
+
+    .man-image {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      border: 4px solid white;
+      transition: filter 0.2s;
+    }
+
+    /* Подсказка при наведении */
+    .hint-badge {
+      margin-top: 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #4a3a6e;
+      background: rgba(255,255,240,0.5);
+      backdrop-filter: blur(5px);
+      display: inline-block;
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid rgba(255,255,255,0.6);
+      letter-spacing: 0.3px;
+    }
+
+    .hint-badge i {
+      margin-right: 8px;
+      color: #7856c5;
+    }
+
+    /* Сообщение "завтра приедет" — красивое всплывающее */
+    .message-popup {
+      position: fixed;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -20px);
+      background: #1e1b2b;
+      color: white;
+      padding: 1.2rem 2.8rem;
+      border-radius: 60px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      box-shadow: 0 30px 40px -10px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,215,150,0.5);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+      backdrop-filter: blur(12px);
+      background: rgba(20, 15, 35, 0.9);
+      border: 1px solid rgba(255, 220, 150, 0.7);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .message-popup.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      pointer-events: none;
+    }
+
+    .message-popup i {
+      margin-right: 12px;
+      color: #ffd966;
+    }
+
+    /* Кнопки — красивая группа */
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    /* Стильные кнопки */
+    .btn {
+      border: none;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0.9rem 2rem;
+      border-radius: 60px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+      border: 1.5px solid transparent;
+      backdrop-filter: blur(5px);
+      letter-spacing: -0.01em;
+      flex: 0 1 auto;
+    }
+
+    .btn i {
+      font-size: 1.2rem;
+    }
+
+    .btn-primary {
+      background: #2d1b4e;
+      color: white;
+      box-shadow: 0 12px 24px -8px rgba(45, 27, 78, 0.4);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #3f266b;
+      transform: translateY(-3px);
+      box-shadow: 0 20px 30px -8px #2d1b4e80;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+      box-shadow: 0 6px 14px -4px #2d1b4e;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      color: #2d1b4e;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.03);
+    }
+
+    .btn-secondary:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 22px -6px rgba(69, 39, 120, 0.15);
+      border-color: #d9c5ff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #4a2c7a;
+      color: #2d1b4e;
+      backdrop-filter: blur(8px);
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: rgba(74, 44, 122, 0.08);
+      border-color: #6f4aa7;
+      transform: translateY(-2px);
+    }
+
+    /* Мелкие декоративные элементы */
+    .footnote {
+      margin-top: 30px;
+      color: #6b5b85;
+      font-size: 0.9rem;
+      font-weight: 400;
+      opacity: 0.8;
+    }
+
+    .footnote i {
+      margin: 0 4px;
+    }
+
+    /* Адаптив */
+    @media (max-width: 500px) {
+      .site-card {
+        padding: 2rem 1.5rem;
+        border-radius: 36px;
+      }
+      .date-part {
+        font-size: 1.2rem;
+      }
+      .time-part {
+        font-size: 1.8rem;
+      }
+      .man-image {
+        width: 150px;
+        height: 150px;
+      }
+      .btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 1rem;
+      }
+      .message-popup {
+        font-size: 1.4rem;
+        padding: 1rem 1.8rem;
+        white-space: normal;
+        width: 90%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Всплывающее сообщение "Завтра приедет" -->
+  <div id="arrivalMessage" class="message-popup">
+    <i class="fas fa-truck"></i> Завтра приедет! <i class="fas fa-check-circle"></i>
+  </div>
+
+  <!-- Основной контейнер сайта -->
+  <div class="site-card">
+    
+    <!-- Дата и время (обновляется динамически) -->
+    <div class="datetime-block">
+      <div id="currentDateTime">
+        <span class="date-part" id="dateDisplay">Загрузка...</span>
+        <span class="time-separator">•</span>
+        <span class="time-part" id="timeDisplay">--:--:--</span>
+      </div>
+    </div>
+
+    <!-- Мужик из интернета (кликабельный) -->
+    <div class="man-section">
+      <div class="man-image-wrapper" id="manClickTrigger">
+        <!-- Картинка мужика (randomuser, надёжный сервис) -->
+        <img 
+          src="https://randomuser.me/api/portraits/men/32.jpg" 
+          alt="Мужик обещает" 
+          class="man-image"
+          loading="eager"
+        >
+      </div>
+      <div class="hint-badge">
+        <i class="fas fa-finger-tap"></i> Нажми на мужика — он скажет
+      </div>
+    </div>
+
+    <!-- Группа красивых кнопок -->
+    <div class="button-group">
+      <button class="btn btn-primary" id="callNowBtn">
+        <i class="fas fa-phone-alt"></i> Позвонить
+      </button>
+      <button class="btn btn-secondary" id="detailsBtn">
+        <i class="fas fa-calendar-check"></i> Подробнее
+      </button>
+      <button class="btn btn-outline" id="remindBtn">
+        <i class="far fa-bell"></i> Напомнить
+      </button>
+    </div>
+
+    <!-- Декоративная подпись -->
+    <div class="footnote">
+      <i class="far fa-clock"></i> время московское • доставка по РФ <i class="fas fa-map-pin"></i>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // --- Элементы ---
+      const dateDisplay = document.getElementById('dateDisplay');
+      const timeDisplay = document.getElementById('timeDisplay');
+      const manTrigger = document.getElementById('manClickTrigger');
+      const messagePopup = document.getElementById('arrivalMessage');
+      
+      // Кнопки (для красоты и доп.интерактива)
+      const callBtn = document.getElementById('callNowBtn');
+      const detailsBtn = document.getElementById('detailsBtn');
+      const remindBtn = document.getElementById('remindBtn');
+
+      // --- Функция обновления даты и времени (живые часы) ---
+      function updateDateTime() {
+        const now = new Date();
+        
+        // Форматирование даты: "Пятница, 23 апреля 2026"
+        const optionsDate = { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        };
+        let dateStr = now.toLocaleDateString('ru-RU', optionsDate);
+        // Делаем первую букву заглавной (для красоты)
+        dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        dateDisplay.textContent = dateStr;
+        
+        // Форматирование времени: ЧЧ:ММ:СС
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        timeDisplay.textContent = `${hours}:${minutes}:${seconds}`;
+      }
+
+      // Запускаем обновление сразу и каждую секунду
+      updateDateTime();
+      const intervalId = setInterval(updateDateTime, 1000);
+
+      // --- Функция показа красивого сообщения "Завтра приедет" ---
+      let messageTimeout = null;
+      
+      function showArrivalMessage() {
+        // Убираем предыдущий таймаут, если есть
+        if (messageTimeout) {
+          clearTimeout(messageTimeout);
+        }
+        
+        // Показываем попап (добавляем класс show)
+        messagePopup.classList.add('show');
+        
+        // Скрываем через 2.5 секунды
+        messageTimeout = setTimeout(() => {
+          messagePopup.classList.remove('show');
+          messageTimeout = null;
+        }, 2500);
+        
+        // Лёгкая вибрация (для телефонов, если поддерживается) — просто приятный бонус
+        if (navigator.vibrate) {
+          navigator.vibrate(20);
+        }
+      }
+
+      // --- Обработчики событий ---
+      
+      // 1. Клик по мужику (картинке) — главный триггер
+      manTrigger.addEventListener('click', (e) => {
+        e.stopPropagation(); // на всякий случай
+        showArrivalMessage();
+        
+        // Добавим микро-анимацию нажатия на обёртку (уже есть в CSS, но дополнительно)
+        manTrigger.style.transform = 'scale(0.98)';
+        setTimeout(() => { manTrigger.style.transform = ''; }, 120);
+      });
+
+      // 2. Кнопка "Позвонить" — тоже показывает сообщение (для консистентности)
+      callBtn.addEventListener('click', () => {
+        showArrivalMessage();
+      });
+
+      // 3. Кнопка "Подробнее" — показывает то же сообщение, но с другой иконкой? 
+      // Сделаем просто вызов сообщения (можно заменить на что-то ещё, но по логике всё сводится к обещанию)
+      detailsBtn.addEventListener('click', () => {
+        showArrivalMessage();
+        // Дополнительно можно вывести уведомление "скоро всё расскажем", но оставим единообразно
+      });
+
+      // 4. Кнопка "Напомнить" — тоже обещание, но с фразой (можно варьировать)
+      remindBtn.addEventListener('click', () => {
+        // Чтобы было разнообразие, но всё равно про завтра
+        showArrivalMessage();
+        // Меняем текст попапа на мгновение? Не будем усложнять, пусть будет классическое "Завтра приедет"
+      });
+
+      // Дополнительно: при клике на само сообщение (если вдруг) — не скрываем, но можно закрыть раньше (опционально)
+      messagePopup.addEventListener('click', () => {
+        // скрываем сразу при клике на попап
+        messagePopup.classList.remove('show');
+        if (messageTimeout) {
+          clearTimeout(messageTimeout);
+          messageTimeout = null;
+        }
+      });
+
+      // Для чистоты: если пользователь нажимает Esc (редко), скроем попап
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && messagePopup.classList.contains('show')) {
+          messagePopup.classList.remove('show');
+          if (messageTimeout) {
+            clearTimeout(messageTimeout);
+            messageTimeout = null;
+          }
+        }
+      });
+
+      // При разгрузке страницы очищаем интервал
+      window.addEventListener('beforeunload', () => {
+        clearInterval(intervalId);
+      });
+
+      // Небольшая деталь: делаем попап чуть более интерактивным при наведении (не обязательно)
+      
+      // Также можно добавить подсказку, что мужик кликабельный (уже есть .hint-badge)
+      
+      // Для красоты: если картинка не загрузится (редко), можно поставить запасной вариант, но randomuser надёжен.
+      const img = document.querySelector('.man-image');
+      img.addEventListener('error', () => {
+        // fallback на другого мужика
+        img.src = 'https://randomuser.me/api/portraits/men/44.jpg';
+      });
+      
+    })();
+  </script>
+  
+  <!-- Примечание: картинка мужика загружается с randomuser.me, 
+       если вдруг блокировка, но обычно всё ок. Альтернативно можно вставить другую. 
+       Стиль полностью самодостаточный -->
+</body>
+</html>
